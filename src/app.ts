@@ -9,12 +9,39 @@ app.get('/health', function (_, res) {
   res.sendStatus(200);
 });
 
+function getOperands(a: unknown, b: unknown): [number, number] | null {
+  if (
+    typeof a !== 'string' ||
+    typeof b !== 'string' ||
+    a.trim() === '' ||
+    b.trim() === ''
+  ) {
+    return null;
+  }
+
+  const numA = Number(a);
+  const numB = Number(b);
+
+  if (!Number.isFinite(numA) || !Number.isFinite(numB)) {
+    return null;
+  }
+
+  return [numA, numB];
+}
+
 // TODO: Implement the add endpoint
 // - Accept two query parameters: `a` and `b`
 // - Return JSON: { result: <sum of a and b> }
 // - If either `a` or `b` is missing or not a valid number, return 400: { error: 'Invalid operands' }
 app.get('/api/v1/add', function (req, res) {
-  res.status(501).json({ error: 'Not implemented' });
+  const operands = getOperands(req.query.a, req.query.b);
+
+  if (!operands) {
+    return res.status(400).json({ error: 'Invalid operands' });
+  }
+
+  const [a, b] = operands;
+  return res.json({ result: a + b });
 });
 
 // TODO: Implement the subtract endpoint
@@ -22,7 +49,14 @@ app.get('/api/v1/add', function (req, res) {
 // - Return JSON: { result: <a minus b> }
 // - If either `a` or `b` is missing or not a valid number, return 400: { error: 'Invalid operands' }
 app.get('/api/v1/subtract', function (req, res) {
-  res.status(501).json({ error: 'Not implemented' });
+  const operands = getOperands(req.query.a, req.query.b);
+
+  if (!operands) {
+    return res.status(400).json({ error: 'Invalid operands' });
+  }
+
+  const [a, b] = operands;
+  return res.json({ result: a - b });
 });
 
 // TODO: Implement the multiply endpoint
@@ -30,7 +64,14 @@ app.get('/api/v1/subtract', function (req, res) {
 // - Return JSON: { result: <product of a and b> }
 // - If either `a` or `b` is missing or not a valid number, return 400: { error: 'Invalid operands' }
 app.get('/api/v1/multiply', function (req, res) {
-  res.status(501).json({ error: 'Not implemented' });
+  const operands = getOperands(req.query.a, req.query.b);
+
+  if (!operands) {
+    return res.status(400).json({ error: 'Invalid operands' });
+  }
+
+  const [a, b] = operands;
+  return res.json({ result: a * b });
 });
 
 // TODO: Implement the divide endpoint
@@ -39,5 +80,17 @@ app.get('/api/v1/multiply', function (req, res) {
 // - If either `a` or `b` is missing or not a valid number, return 400: { error: 'Invalid operands' }
 // - If `b` is 0, return 400: { error: 'Division by zero' }
 app.get('/api/v1/divide', function (req, res) {
-  res.status(501).json({ error: 'Not implemented' });
+  const operands = getOperands(req.query.a, req.query.b);
+
+  if (!operands) {
+    return res.status(400).json({ error: 'Invalid operands' });
+  }
+
+  const [a, b] = operands;
+
+  if (b === 0) {
+    return res.status(400).json({ error: 'Division by zero' });
+  }
+
+  return res.json({ result: a / b });
 });
